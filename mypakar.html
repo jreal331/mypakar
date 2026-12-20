@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PacarKu - Sistem Pakar Mood & Kesukaan Pasangan</title>
+<title>pakarku - Sistem Pakar Mood & Kesukaan Pasangan</title>
 <style>
 :root{
   --bg:#fff5f8; --card:#ffffff; --text:#2a1f2d; --muted:#7d6b80; --line:#f1dfe7;
@@ -113,7 +113,7 @@ ul.dont li::before{content:"🚫";position:absolute;left:0}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="logo">💞</div><div><h1>PacarKu</h1><small>Sistem Pakar Mood &amp; Kesukaan Pasangan</small></div></div>
+  <div class="brand"><div class="logo">💞</div><div><h1>pakarku</h1><small>Sistem Pakar Mood &amp; Kesukaan Pasangan</small></div></div>
   <button class="icon-btn" id="themeBtn" title="Ganti tema">🌙</button>
 </header>
 <nav class="tabs" id="tabs">
@@ -298,7 +298,7 @@ const KEGIATAN=mk([
 /* =====================================================
    STATE
    ===================================================== */
-const KEY="pacarku_v1",TKEY="pacarku_tema";
+const KEY="pakarku_v1",TKEY="pakarku_tema";
 const LV_MOOD=[{v:.4,l:"Sedikit"},{v:.6,l:"Cukup"},{v:.8,l:"Jelas"},{v:1,l:"Sangat"}];
 const LV_SEL=[{v:.4,l:"Sedikit"},{v:.6,l:"Lumayan"},{v:.8,l:"Suka"},{v:1,l:"Banget"}];
 const HARGA=["","< Rp100 rb","Rp100–500 rb","Rp500 rb–1 jt","> Rp1 jt"];
@@ -419,7 +419,7 @@ function homeHTML(){
   <div>
     <div class="hero"><div class="em">${avatar()}</div><div>
       <h2>Halo! Kenali ${esc(nm())} lebih baik 💞</h2>
-      <div>PacarKu membaca mood lewat tanda-tanda perilaku, lalu menyarankan tindakan, hadiah, tempat makan, dan kegiatan yang paling cocok.</div></div></div>
+      <div>pakarku membaca mood lewat tanda-tanda perilaku, lalu menyarankan tindakan, hadiah, tempat makan, dan kegiatan yang paling cocok.</div></div></div>
     <div class="card"><h3>🪪 Kartu Pacar</h3>
       <div class="field"><label>Nama / panggilan pacar</label><input id="pNama" value="${esc(p.nama)}" placeholder="mis. Sayang, Rina, Dimas"></div>
       <div class="field"><label>Gender pacar</label><div class="seg" style="align-self:flex-start">
@@ -616,8 +616,8 @@ function jurnalHTML(){
 
 /* ---------- TENTANG ---------- */
 function tentangHTML(){
-  return `<h2 style="margin-top:0">ℹ️ Tentang PacarKu</h2>
-  <p>PacarKu adalah sistem pakar berbasis aturan (rule-based) dengan metode <b>Certainty Factor</b>. Pakar menentukan bobot hubungan antara tanda dan mood, serta antara sifat dan rekomendasi.</p>
+  return `<h2 style="margin-top:0">ℹ️ Tentang pakarku</h2>
+  <p>pakarku adalah sistem pakar berbasis aturan (rule-based) dengan metode <b>Certainty Factor</b>. Pakar menentukan bobot hubungan antara tanda dan mood, serta antara sifat dan rekomendasi.</p>
   <h3>Cara kerja</h3><ol>
   <li><b>Tanda → Mood</b>: ${MOOD_SIGNS.length} tanda perilaku dipetakan ke ${MOODS.length} mood. CF = bobot pakar × keyakinanmu, lalu digabung dengan <code>CFbaru = CFlama + CF × (1 − CFlama)</code>.</li>
   <li><b>Sifat → Rekomendasi</b>: ${TRAITS.length} sifat dan hobi dipetakan ke ${HADIAH.length} hadiah, ${MAKAN.length} tempat makan, dan ${KEGIATAN.length} kegiatan.</li>
