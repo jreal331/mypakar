@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PacarKu - Sistem Pakar Mood & Kesukaan Pasangan</title>
+<style>
+:root{
+  --bg:#fff5f8; --card:#ffffff; --text:#2a1f2d; --muted:#7d6b80; --line:#f1dfe7;
+  --pri:#e11d74; --pri-d:#be185d; --pri-soft:#fde7f1; --pri2:#7c3aed; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --shadow:0 8px 28px rgba(190,24,93,.10); --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#17101c; --card:#221828; --text:#f5eaf3; --muted:#b9a3bd; --line:#382a40;
+  --pri:#f472b6; --pri-d:#ec4899; --pri-soft:#3a1f33; --pri2:#a78bfa; --shadow:0 8px 28px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(120deg,#e11d74,#7c3aed);color:#fff}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{font-size:30px;background:rgba(255,255,255,.2);border-radius:14px;width:48px;height:48px;display:grid;place-items:center}
+.brand h1{margin:0;font-size:21px;line-height:1.1}
+.brand small{opacity:.9}
+.icon-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;padding:8px 12px}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;max-width:1180px;margin:0 auto;overflow-x:auto}
+.tab{background:transparent;border:0;padding:10px 16px;border-radius:10px 10px 0 0;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.tab.active{color:var(--pri);border-bottom-color:var(--pri);background:var(--card)}
+main{max-width:1180px;margin:0 auto;padding:0 20px 40px}
+.panel{background:var(--card);border-radius:0 var(--radius) var(--radius) var(--radius);box-shadow:var(--shadow);padding:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 10px;font-size:16px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.seg{display:inline-flex;background:var(--pri-soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--pri);color:#fff}
+.btn{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:10px;font-weight:600}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d);color:#fff}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.field input:focus,.field select:focus,textarea:focus,.search:focus{outline:2px solid var(--pri);border-color:transparent}
+textarea{resize:vertical;min-height:64px}
+.progress{height:8px;background:var(--pri-soft);border-radius:99px;overflow:hidden;margin:12px 0 18px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#e11d74,#7c3aed);border-radius:99px;transition:width .35s}
+.q-cat{display:inline-block;background:var(--pri-soft);color:var(--pri);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.q-text{font-size:22px;font-weight:700;margin:12px 0 20px;line-height:1.35}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.ans{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:700;transition:.15s}
+.ans small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.ans:hover{transform:translateY(-2px);border-color:var(--pri);box-shadow:var(--shadow)}
+.hint{background:var(--pri-soft);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:14px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.sym{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;transition:.15s}
+.sym.sel{border-color:var(--pri);background:var(--pri-soft)}
+.sym .t{flex:1 1 240px;font-weight:600}
+.sym .t small{display:block;color:var(--muted);font-weight:500}
+.lv{display:flex;gap:4px;flex-wrap:wrap}
+.lv button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;color:var(--muted)}
+.lv button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.list-scroll{max-height:540px;overflow:auto;padding-right:4px}
+.bar{height:9px;background:var(--pri-soft);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e11d74,#7c3aed);transition:width .4s}
+.mini{margin-bottom:12px}
+.mini .l{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;background:var(--pri-soft);color:var(--pri)}
+.tag.ok{background:rgba(22,163,74,.14);color:var(--ok)}
+.tag.miss{background:rgba(130,120,150,.16);color:var(--muted)}
+.tag.warn{background:rgba(217,119,6,.15);color:var(--warn)}
+.removable{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.removable button{border:0;background:transparent;color:var(--muted);font-size:16px}
+.removable button:hover{color:var(--bad)}
+.hero{background:linear-gradient(120deg,#e11d74,#7c3aed);color:#fff;border-radius:var(--radius);padding:22px;margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero .em{font-size:64px;line-height:1}
+.hero h2{margin:0 0 4px}
+.hero .big{font-size:38px;font-weight:800;line-height:1}
+ul.todo,ul.dont{padding-left:0;list-style:none;margin:6px 0}
+ul.todo li,ul.dont li{padding:6px 0 6px 28px;position:relative}
+ul.todo li::before{content:"✅";position:absolute;left:0}
+ul.dont li::before{content:"🚫";position:absolute;left:0}
+.msg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pri-soft);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--pri-soft);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--pri)}
+.cd{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cd .n{font-size:28px;font-weight:800;color:var(--pri);min-width:70px;text-align:center}
+.rec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rec .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:6px}
+.rec p{margin:6px 0;font-size:14px}
+.step{display:flex;gap:10px;align-items:center;padding:6px 0}
+.hist{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.strip{font-size:26px;letter-spacing:4px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:#2a1f2d;color:#fff;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:13px;color:var(--muted);margin-top:14px;border-left:3px solid var(--warn);padding-left:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">💞</div><div><h1>PacarKu</h1><small>Sistem Pakar Mood &amp; Kesukaan Pasangan</small></div></div>
+  <button class="icon-btn" id="themeBtn" title="Ganti tema">🌙</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-act="tab" data-t="home">🏠 Beranda</button>
+  <button class="tab" data-act="tab" data-t="mood">🎭 Cek Mood</button>
+  <button class="tab" data-act="tab" data-t="selera">💝 Kesukaan</button>
+  <button class="tab" data-act="tab" data-t="rekom">🎁 Rekomendasi</button>
+  <button class="tab" data-act="tab" data-t="jurnal">📓 Jurnal Mood</button>
+  <button class="tab" data-act="tab" data-t="tentang">ℹ️ Tentang</button>
+</nav>
+<main><div class="panel" id="view"></div></main>
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   BASIS PENGETAHUAN
+   ===================================================== */
+/* --- Tanda perilaku [id, kategori, teks] --- */
+const MOOD_SIGNS=[
+ ["G01","Chat","Balasan chat jadi singkat (‘oke’, ‘iya’, ‘hmm’)"],
+ ["G02","Chat","Balasan chat lama padahal terlihat online"],
+ ["G03","Chat","Banyak emoji, stiker, dan tawa di chat"],
+ ["G04","Chat","Tiba-tiba bercerita panjang lebar"],
+ ["G05","Chat","Sering mengirim pesan duluan / menanyakan ‘lagi apa?’"],
+ ["G06","Chat","Tidak menyapa seperti biasanya"],
+ ["G07","Sikap","Wajah murung atau menghindari kontak mata"],
+ ["G08","Sikap","Mudah tersinggung, nada bicara ketus"],
+ ["G09","Sikap","Banyak diam atau melamun"],
+ ["G10","Sikap","Tampak bersemangat dan tertawa lepas"],
+ ["G13","Sikap","Menjawab ‘terserah’ atau ‘gak apa-apa’ dengan nada datar"],
+ ["G14","Sikap","Menangis atau mata berkaca-kaca"],
+ ["G15","Sikap","Gelisah, overthinking, sulit fokus"],
+ ["G20","Sikap","Menyindir, misalnya ‘kamu sibuk terus ya’"],
+ ["G22","Sikap","Minta peluk atau ingin dekat secara fisik"],
+ ["G11","Kondisi","Menguap terus dan mata sayu"],
+ ["G12","Kondisi","Mengeluh capek atau pegal"],
+ ["G17","Kondisi","Berkali-kali bilang lapar atau belum makan"],
+ ["G18","Kondisi","Mengeluh ‘gabut’, scroll HP terus, tidak tahu mau apa"],
+ ["G23","Kondisi","Nafsu makan hilang"],
+ ["G16","Situasi","Membicarakan deadline atau masalah yang menumpuk"],
+ ["G19","Situasi","Minta ditemani, ditelepon, atau bertemu"],
+ ["G21","Situasi","Mengajak keluar atau membuat rencana dengan semangat"],
+ ["G24","Situasi","Ada kejadian buruk atau pertengkaran hari ini"]
+].map(a=>({id:a[0],kat:a[1],teks:a[2]}));
+
+/* --- Mood --- */
+const MOODS=[
+ {id:"M1",nama:"Senang & Antusias",ikon:"😄",
+  deskripsi:"Suasana hatinya sedang bagus dan penuh energi positif.",
+  aturan:[["G10",.9],["G21",.7],["G03",.6],["G04",.6],["G05",.3]],
+  lakukan:["Ikut merayakan dan tunjukkan antusiasme yang tulus.","Dengarkan ceritanya dan tanyakan detail yang membuatnya bersemangat.","Manfaatkan momen ini untuk membuat kenangan (foto, ajak keluar, rencanakan sesuatu).","Berikan pujian yang spesifik."],
+  hindari:["Merusak suasana dengan keluhan atau masalah berat.","Mengalihkan cerita ke diri sendiri.","Membandingkan dengan orang lain atau meremehkan kabar bahagianya."],
+  pesan:["Wah kayaknya harimu seru banget! Ceritain semuanya dong, {nama} 😄","Aku ikut seneng banget lihat kamu begini. Weekend ini kita rayain yuk?"]},
+ {id:"M2",nama:"Lelah / Capek",ikon:"😮‍💨",
+  deskripsi:"Energinya terkuras, ia butuh istirahat dan ketenangan.",
+  aturan:[["G11",.9],["G12",.8],["G01",.5],["G02",.5],["G09",.4],["G19",.2],["G23",.2]],
+  lakukan:["Beri ruang untuk istirahat dan jangan menuntut obrolan panjang.","Tawarkan bantuan nyata: pesankan makanan, jemput, atau bantu urusan kecil.","Kirim pesan singkat yang hangat tanpa perlu dibalas.","Ajak bertemu hanya jika ia memang mau, dengan agenda santai."],
+  hindari:["Mengajak ke tempat ramai atau agenda padat.","Membicarakan masalah berat sekarang.","Tersinggung karena balasannya lambat atau singkat."],
+  pesan:["Kamu pasti capek banget hari ini. Istirahat dulu ya, nggak usah bales kalau ngantuk 🤍","{nama}, mau aku pesenin makan malam biar kamu bisa langsung rebahan?"]},
+ {id:"M3",nama:"Kesal / Marah",ikon:"😠",
+  deskripsi:"Ada hal yang membuatnya jengkel, bisa karena kejadian luar atau hal kecil yang menumpuk.",
+  aturan:[["G08",.9],["G24",.6],["G13",.6],["G01",.4],["G06",.3]],
+  lakukan:["Tanyakan dengan lembut: ‘mau didengerin aja atau mau dicariin solusi?’","Dengarkan tanpa memotong dan akui perasaannya.","Beri jeda bila emosinya sedang tinggi, lalu kembali dengan tenang.","Tawarkan sesuatu yang menenangkan setelah ia reda (camilan favorit, jalan santai)."],
+  hindari:["Bilang ‘gitu aja marah’ atau ‘lebay’.","Langsung membela diri sebelum paham masalahnya.","Ikut terpancing atau membalas dengan nada tinggi.","Bercanda berlebihan yang meremehkan."],
+  pesan:["Kayaknya ada yang bikin kamu kesel ya. Aku di sini kalau mau cerita, {nama}.","Mau aku dengerin aja, atau mau kita cari jalan keluarnya bareng?"]},
+ {id:"M4",nama:"Sedih / Down",ikon:"😢",
+  deskripsi:"Perasaannya sedang berat; ia butuh kehadiran dan rasa aman.",
+  aturan:[["G14",.9],["G07",.7],["G09",.6],["G23",.6],["G24",.3],["G01",.3]],
+  lakukan:["Hadir dan temani, bahkan tanpa banyak bicara.","Validasi perasaannya: ‘wajar kalau kamu sedih’.","Tawarkan pelukan, makanan kesukaannya, atau kegiatan yang menenangkan.","Jika sedihnya berlarut-larut, dorong ia bicara dengan orang terpercaya atau tenaga profesional."],
+  hindari:["Mengatakan ‘jangan sedih’ atau ‘masih banyak yang lebih susah’.","Buru-buru memberi solusi.","Memaksanya bercerita sebelum siap."],
+  pesan:["Aku nggak ke mana-mana ya. Kamu boleh cerita kapan pun kamu siap, {nama} 🤍","Kalau kamu mau, aku ke tempatmu sekarang bawa makanan kesukaanmu."]},
+ {id:"M5",nama:"Stres / Cemas",ikon:"😰",
+  deskripsi:"Pikirannya penuh oleh tekanan, tenggat, atau kekhawatiran.",
+  aturan:[["G15",.9],["G16",.9],["G08",.4],["G23",.4],["G02",.3],["G11",.2]],
+  lakukan:["Bantu memecah masalah menjadi langkah-langkah kecil.","Tawarkan bantuan konkret yang meringankan bebannya.","Ajak aktivitas menenangkan: jalan santai, napas dalam, musik.","Tetap tenang dan konsisten; kehadiranmu menenangkan."],
+  hindari:["Menambah beban dengan tuntutan perhatian.","Bilang ‘gitu doang kok stres’.","Mendesaknya segera selesai atau memberi banyak nasihat sekaligus."],
+  pesan:["Pelan-pelan ya. Mau kita bagi dulu daftar kerjaannya biar nggak kerasa numpuk?","Aku percaya kamu bisa. Kalau butuh dibantuin atau cuma ditemenin, bilang ya, {nama}."]},
+ {id:"M6",nama:"Lapar (Hangry)",ikon:"🍽️",
+  deskripsi:"Mood-nya turun karena perut kosong. Solusinya sederhana: makan.",
+  aturan:[["G17",.95],["G08",.4],["G11",.2],["G01",.2]],
+  lakukan:["Beri makan dulu, bahas hal lain nanti.","Tawarkan dua pilihan tempat makan agar ia tidak bingung.","Pesankan makanan favoritnya bila ia tidak bisa keluar.","Sediakan camilan di tas atau mobil."],
+  hindari:["Mengajak berdebat atau membahas hal serius.","Bertanya ‘terserah’ berulang kali: berikan pilihan jelas.","Menunda makan karena urusan lain."],
+  pesan:["Udah makan belum? Aku jemput sekarang, mau makan ayam geprek atau bakso?","Makan dulu yuk, {nama}. Nanti baru kita lanjut ngobrol 😄"]},
+ {id:"M7",nama:"Bosan",ikon:"🥱",
+  deskripsi:"Ia butuh variasi dan sesuatu yang membuatnya bersemangat.",
+  aturan:[["G18",.95],["G05",.6],["G19",.4],["G21",.3]],
+  lakukan:["Ajak aktivitas baru atau tantangan kecil (game, masak bareng, tempat baru).","Rencanakan kejutan sederhana.","Ajak video call sambil melakukan sesuatu bersama.","Tawarkan beberapa pilihan kegiatan."],
+  hindari:["Menceramahi atau bilang ‘kok bosan sih’.","Ikut mengeluh tanpa memberi ide.","Mengajak ke hal yang sama berulang kali."],
+  pesan:["Gabut ya? Yuk, nonton bareng malam ini atau cari tempat jajan baru!","{nama}, tantangan: siapa yang kalah main game nanti traktir es krim 😆"]},
+ {id:"M8",nama:"Kangen / Butuh Perhatian",ikon:"🥺",
+  deskripsi:"Ia ingin lebih dekat dan ditemani; perhatian kecil sangat berarti.",
+  aturan:[["G22",.8],["G19",.8],["G05",.7],["G20",.4],["G09",.2]],
+  lakukan:["Luangkan waktu berkualitas tanpa terganggu ponsel.","Telepon atau video call, lalu rencanakan pertemuan.","Ungkapkan sayang dengan kata-kata dan tindakan kecil.","Tepati janji yang kamu buat."],
+  hindari:["Membalas sekadar ‘iya’ atau ‘nanti ya’ terus-menerus.","Membuat janji yang tidak ditepati.","Menganggap kebutuhannya sebagai gangguan."],
+  pesan:["Aku juga kangen kamu, {nama}. Sabtu ini aku kosongin buat kita berdua ya 🤍","Boleh telepon bentar? Aku pengen denger suara kamu."]},
+ {id:"M9",nama:"Ngambek / Merasa Diabaikan",ikon:"😒",
+  deskripsi:"Ia merasa kurang diperhatikan atau ada hal yang mengganjal dan belum diucapkan.",
+  aturan:[["G20",.9],["G13",.8],["G06",.7],["G02",.6],["G01",.5],["G07",.5]],
+  lakukan:["Ajak bicara dengan tenang dan tanyakan apa yang ia rasakan.","Minta maaf dengan tulus bila memang ada kesalahan.","Tunjukkan perhatian lewat tindakan nyata, bukan hanya kata-kata.","Dengarkan sampai selesai sebelum menjelaskan sudut pandangmu."],
+  hindari:["Pura-pura tidak tahu atau menghindar lama.","Bilang ‘kamu baper’ atau ‘itu doang’.","Bersikap defensif atau mencari siapa yang salah.","Membalas dengan diam balik."],
+  pesan:["Aku ngerasa ada yang ganjel di antara kita. Aku pengen denger dari kamu, {nama}.","Maaf kalau belakangan aku kurang perhatian. Boleh kita ngobrol?"]}
+].map(m=>({...m,aturan:m.aturan.map(a=>({g:a[0],cf:a[1]}))}));
+
+/* --- Sifat / kesukaan [id, kategori, teks] --- */
+const TRAITS=[
+ ["S01","Kepribadian","Introvert, suka suasana tenang"],
+ ["S02","Kepribadian","Ekstrovert, suka keramaian dan bertemu banyak orang"],
+ ["S03","Kepribadian","Romantis, suka kejutan dan hal manis"],
+ ["S04","Kepribadian","Praktis, lebih suka barang yang berguna"],
+ ["S05","Makanan","Suka makanan pedas"],
+ ["S06","Makanan","Suka makanan manis dan dessert"],
+ ["S07","Makanan","Suka kopi atau minuman kekinian"],
+ ["S08","Makanan","Suka seafood atau daging"],
+ ["S09","Makanan","Suka makanan sehat / vegetarian"],
+ ["S10","Makanan","Suka jajanan kaki lima dan makanan tradisional"],
+ ["S11","Hobi","Suka game"],
+ ["S12","Hobi","Suka membaca, menulis, atau belajar hal baru"],
+ ["S13","Hobi","Suka musik atau konser"],
+ ["S14","Hobi","Suka olahraga atau aktivitas outdoor"],
+ ["S15","Hobi","Suka fotografi dan mengabadikan momen"],
+ ["S16","Hobi","Suka memasak atau membuat kerajinan (DIY)"],
+ ["S17","Hobi","Suka hewan peliharaan"],
+ ["S18","Hobi","Suka nonton film dan serial"],
+ ["S19","Gaya","Suka fashion dan penampilan"],
+ ["S20","Gaya","Suka perawatan diri (skincare / grooming)"],
+ ["S21","Gaya","Suka gadget dan teknologi"],
+ ["S22","Gaya","Suka traveling dan hal baru"]
+].map(a=>({id:a[0],kat:a[1],teks:a[2]}));
+
+/* --- Item rekomendasi: [id, nama, ikon, deskripsi, tingkatBudget, aturan, kecocokanMood] --- */
+function mk(a){return a.map(x=>({id:x[0],nama:x[1],ikon:x[2],desc:x[3],b:x[4],aturan:x[5].map(r=>({g:r[0],cf:r[1]})),m:x[6]||{}}));}
+const HADIAH=mk([
+ ["H01","Buku favorit + pembatas buku custom","📚","Pilih genre yang ia suka, selipkan catatan kecil di halaman pertama.",1,[["S12",.9],["S01",.5],["S04",.3]],{M2:.3,M7:.4}],
+ ["H02","Scrapbook / album foto kenangan","📔","Kumpulan foto dan tulisan tangan dari perjalanan kalian.",1,[["S03",.9],["S15",.6],["S16",.6]],{M8:.6,M4:.4}],
+ ["H03","Buket bunga atau snack bouquet","💐","Bunga segar atau buket camilan favoritnya.",1,[["S03",.8],["S06",.4],["S19",.2]],{M9:.5,M8:.4,M4:.6}],
+ ["H04","Cokelat atau kue custom","🍫","Kue kecil bertuliskan nama atau pesan singkat.",1,[["S06",.9],["S03",.5]],{M4:.8,M3:.5,M5:.6,M2:.4}],
+ ["H05","Voucher kopi / gift card kafe","☕","Praktis dan bisa dipakai kapan saja.",1,[["S07",.9],["S01",.3]],{M2:.5,M5:.4}],
+ ["H06","Set skincare / grooming","🧴","Pilih sesuai jenis kulit dan produk yang biasa ia pakai.",2,[["S20",.95],["S19",.4]],{M2:.6,M5:.5}],
+ ["H07","Aksesori fashion (jam, dompet, scarf, gelang)","⌚","Sesuaikan dengan gaya yang sering ia kenakan.",2,[["S19",.9],["S03",.3],["S04",.3]],{M1:.3}],
+ ["H08","Earphone / aksesori gadget","🎧","Barang teknologi yang benar-benar ia pakai tiap hari.",3,[["S21",.9],["S13",.6],["S11",.5],["S04",.6]],{}],
+ ["H09","Voucher game / top-up / gamepad","🎮","Kejutan menyenangkan untuk pecinta game.",2,[["S11",.95]],{M7:.6}],
+ ["H10","Tiket konser / speaker mini / vinyl","🎤","Hadiah pengalaman untuk pecinta musik.",3,[["S13",.95],["S02",.3]],{M1:.5,M7:.5}],
+ ["H11","Perlengkapan olahraga / botol minum / tas outdoor","🎒","Pilih ukuran dan jenis yang sesuai aktivitasnya.",2,[["S14",.9]],{}],
+ ["H12","Kamera instan / tripod / photobook","📷","Untuk menangkap momen bersama.",3,[["S15",.9],["S22",.4],["S03",.3]],{M1:.4}],
+ ["H13","Alat masak / baking set / kit DIY","🍳","Bisa dipakai bareng untuk kencan di rumah.",2,[["S16",.9],["S10",.2]],{M8:.4}],
+ ["H14","Aksesori hewan / boneka / donasi shelter atas namanya","🐱","Sentuhan manis untuk pecinta hewan.",1,[["S17",.9]],{M4:.5}],
+ ["H15","Paket staycation / tiket perjalanan","🧳","Hadiah pengalaman untuk pecinta petualangan.",4,[["S22",.9],["S03",.5],["S02",.3]],{M5:.6,M1:.5}],
+ ["H16","Paket movie night (camilan + langganan streaming)","🍿","Lengkap dengan selimut dan daftar film.",1,[["S18",.9],["S01",.4]],{M2:.5,M4:.5,M7:.5}],
+ ["H17","Surat cinta tulisan tangan + kejutan kecil","💌","Murah tetapi paling berkesan.",1,[["S03",.95],["S01",.4]],{M9:.8,M8:.8,M4:.6}],
+ ["H18","Barang berguna (tumbler, powerbank, tas)","🎁","Hadiah fungsional yang akan sering dipakai.",2,[["S04",.9],["S21",.3]],{}],
+ ["H19","Hampers camilan favorit","🧺","Isi dengan camilan pedas atau manis kesukaannya.",1,[["S05",.5],["S06",.5],["S10",.4],["S04",.2]],{M6:.4,M2:.5}]
+]);
+const MAKAN=mk([
+ ["R01","Warung pedas / ayam geprek / mie level pedas","🌶️","Tempat untuk melepas penat lewat sensasi pedas.",1,[["S05",.95],["S10",.4],["S02",.2]],{M3:.6,M6:.7,M5:.4}],
+ ["R02","Kafe estetik & dessert","🍰","Suasana nyaman, cocok untuk foto dan ngobrol.",2,[["S06",.8],["S07",.8],["S15",.7],["S01",.4]],{M7:.4,M1:.5,M8:.4}],
+ ["R03","Restoran seafood","🦐","Pilihan seru untuk makan bersama.",3,[["S08",.9],["S02",.4]],{M1:.5,M6:.5}],
+ ["R04","Steakhouse / grill / BBQ","🥩","Pas untuk pecinta daging.",3,[["S08",.85],["S02",.4]],{M1:.4,M6:.5}],
+ ["R05","Angkringan / street food / pasar malam","🍢","Murah, ramai, dan penuh pilihan.",1,[["S10",.95],["S02",.4]],{M6:.7,M1:.4,M7:.4}],
+ ["R06","Restoran sehat (salad, poke bowl, vegetarian)","🥗","Menu segar dan ringan.",2,[["S09",.95],["S20",.3],["S14",.3]],{M2:.3}],
+ ["R07","Rooftop / dinner romantis","🌃","Suasana spesial untuk momen penting.",4,[["S03",.9],["S19",.3],["S15",.4]],{M1:.6,M8:.5,M9:.5}],
+ ["R08","Kedai kopi / tea house yang tenang","🍵","Tempat adem untuk mengobrol dari hati ke hati.",2,[["S07",.8],["S01",.8],["S12",.4]],{M5:.6,M4:.5,M2:.5}],
+ ["R09","Kafe board game / game cafe","🎲","Makan sambil bermain bersama.",2,[["S11",.8],["S02",.5]],{M7:.8,M1:.5}],
+ ["R10","Toko es krim / bakery","🍦","Manis dan menghibur di hari yang berat.",1,[["S06",.9],["S03",.3]],{M4:.7,M3:.6,M5:.5}]
+]);
+const KEGIATAN=mk([
+ ["K01","Nonton film di bioskop / maraton di rumah","🎬","Santai dan tidak perlu banyak energi.",1,[["S18",.9],["S01",.3]],{M2:.5,M4:.6,M7:.6}],
+ ["K02","Piknik di taman","🧺","Bawa bekal, tikar, dan musik pelan.",1,[["S03",.5],["S14",.4],["S01",.5],["S15",.4]],{M7:.5,M5:.5,M8:.5}],
+ ["K03","Hiking ringan / jalan pagi / bersepeda","🚴","Gerak badan sambil ngobrol.",2,[["S14",.95],["S22",.3]],{M5:.5,M3:.5,M7:.5,M1:.4}],
+ ["K04","Museum / galeri / pameran","🖼️","Kencan yang santai dan penuh inspirasi.",2,[["S12",.7],["S15",.6],["S01",.5]],{M7:.4}],
+ ["K05","Konser, live music, atau karaoke","🎶","Lepaskan energi bersama.",2,[["S13",.9],["S02",.6]],{M3:.5,M7:.6,M1:.6}],
+ ["K06","Game bareng / ke game center","🕹️","Seru dan penuh tawa.",1,[["S11",.9]],{M7:.7,M3:.4}],
+ ["K07","Masak bareng di rumah","👩‍🍳","Hangat, hemat, dan intim.",1,[["S16",.9],["S01",.4],["S03",.3]],{M8:.6,M7:.4}],
+ ["K08","Sesi foto / photowalk berdua","📸","Jalan-jalan sambil mengabadikan momen.",1,[["S15",.9],["S19",.4]],{M1:.6,M7:.5}],
+ ["K09","Ke pantai / gunung / staycation","🏖️","Pelarian dari rutinitas.",3,[["S22",.9],["S14",.4],["S03",.4]],{M5:.7,M7:.5,M1:.5}],
+ ["K10","Kunjungi cat café / shelter hewan","🐶","Bermain dengan hewan itu menenangkan.",1,[["S17",.9]],{M4:.7,M7:.5}],
+ ["K11","Spa / pijat / hari self-care berdua","💆","Pemulihan tubuh dan pikiran.",2,[["S20",.9],["S01",.3]],{M2:.9,M5:.8}],
+ ["K12","Jalan-jalan belanja / thrifting","🛍️","Cari outfit baru sambil bergandengan tangan.",2,[["S19",.9],["S02",.4]],{M7:.5,M1:.4}],
+ ["K13","Ngobrol santai di rumah / telepon panjang","🛋️","Waktu berkualitas tanpa distraksi.",1,[["S01",.7],["S04",.3]],{M8:.9,M9:.8,M4:.8,M5:.6,M2:.4}],
+ ["K14","Workshop (keramik, melukis, kerajinan)","🎨","Belajar hal baru bersama.",2,[["S16",.6],["S12",.5],["S15",.4]],{M7:.5,M5:.4}]
+]);
+
+/* =====================================================
+   STATE
+   ===================================================== */
+const KEY="pacarku_v1",TKEY="pacarku_tema";
+const LV_MOOD=[{v:.4,l:"Sedikit"},{v:.6,l:"Cukup"},{v:.8,l:"Jelas"},{v:1,l:"Sangat"}];
+const LV_SEL=[{v:.4,l:"Sedikit"},{v:.6,l:"Lumayan"},{v:.8,l:"Suka"},{v:1,l:"Banget"}];
+const HARGA=["","< Rp100 rb","Rp100–500 rb","Rp500 rb–1 jt","> Rp1 jt"];
+const BUDGET_NAMA=["","Hemat (< Rp100 rb)","Sedang (Rp100–500 rb)","Nyaman (Rp500 rb–1 jt)","Bebas (> Rp1 jt)"];
+const defD=()=>({profil:{nama:"",gender:"cewek",jadian:"",ultah:"",budget:2},selera:{},jurnal:[]});
+function loadD(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)return {...defD(),...x,profil:{...defD().profil,...(x.profil||{})}};}catch(e){}return defD();}
+let D=loadD();
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+const S={tab:"home",moodMode:"wizard",moodAns:{},moodAsked:[],moodCur:null,moodStage:"input",moodRes:null,q:"",cat:"Semua",recMood:"auto"};
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=v=>Math.round(v*100);
+const moodOf=id=>MOODS.find(m=>m.id===id);
+const signOf=id=>MOOD_SIGNS.find(s=>s.id===id);
+const traitOf=id=>TRAITS.find(s=>s.id===id);
+const nm=()=>D.profil.nama.trim()||"dia";
+const nmPesan=()=>D.profil.nama.trim()||"Sayang";
+const avatar=()=>D.profil.gender==="cowok"?"👨":"👩";
+const confLabel=c=>c>=.8?"Sangat tinggi":c>=.6?"Tinggi":c>=.4?"Sedang":"Rendah";
+const lvLabel=(v,lv)=>(lv.find(x=>x.v===v)||{l:Math.round(v*100)+"%"}).l;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* =====================================================
+   MESIN INFERENSI - Certainty Factor
+   CF = CFpakar x CFuser ; gabung: old + new x (1 - old)
+   ===================================================== */
+function diagnoseOne(t,ans){
+  let cf=0;const match=[],miss=[];
+  t.aturan.forEach(r=>{
+    const u=ans[r.g]||0;
+    if(u>0){const c=r.cf*u;cf=cf+c*(1-cf);match.push({g:r.g,w:r.cf,u});}
+    else miss.push({g:r.g,w:r.cf});
+  });
+  return {t,cf,match,miss};
+}
+function diagnose(list,ans){
+  return list.map(t=>diagnoseOne(t,ans)).filter(r=>r.cf>0).sort((a,b)=>b.cf-a.cf);
+}
+function nextMoodQ(){
+  const un=MOOD_SIGNS.filter(g=>!(g.id in S.moodAns));
+  if(!un.length)return null;
+  const cur=diagnose(MOODS,S.moodAns);
+  const ids=new Set(cur.length?cur.slice(0,3).map(c=>c.t.id):MOODS.map(m=>m.id));
+  let best=null,bs=-1;
+  un.forEach(g=>{
+    let s=0;
+    MOODS.forEach(m=>{if(ids.has(m.id)){const r=m.aturan.find(a=>a.g===g.id);if(r)s+=r.cf;}});
+    if(s>bs){bs=s;best=g;}
+  });
+  if(bs<=0&&cur.length)return null;
+  return best||un[0];
+}
+/* mood aktif untuk rekomendasi */
+function activeMood(){
+  if(S.recMood==="none")return null;
+  if(S.recMood!=="auto")return {id:S.recMood,cf:.8};
+  if(S.moodRes&&S.moodRes[0])return {id:S.moodRes[0].t.id,cf:S.moodRes[0].cf};
+  const j=D.jurnal[0];
+  if(j&&Date.now()-j.ts<864e5)return {id:j.mood,cf:j.cf};
+  return null;
+}
+function recommend(items,mood){
+  const out=[];let hidden=0;
+  items.forEach(it=>{
+    const r=diagnoseOne(it,D.selera);
+    if(r.cf<=0)return;
+    if(it.b>D.profil.budget){hidden++;return;}
+    const bonus=mood?(it.m[mood.id]||0)*mood.cf*.5:0;
+    out.push({it,pref:r.cf,bonus,f:r.cf+bonus*(1-r.cf),match:r.match});
+  });
+  out.sort((a,b)=>b.f-a.f);
+  out.hidden=hidden;
+  return out;
+}
+
+/* =====================================================
+   TANGGAL
+   ===================================================== */
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+function parseD(s){const [y,m,d]=s.split("-").map(Number);return {y,m,d};}
+function daysYearly(s){const {m,d}=parseD(s);const t=today0();let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);return Math.round((n-t)/864e5);}
+function daysMonthly(s){const {d}=parseD(s);const t=today0();let n=new Date(t.getFullYear(),t.getMonth(),d);if(n<t)n=new Date(t.getFullYear(),t.getMonth()+1,d);return Math.round((n-t)/864e5);}
+function daysTogether(s){const {y,m,d}=parseD(s);return Math.floor((today0()-new Date(y,m-1,d))/864e5);}
+function countdownHTML(){
+  const p=D.profil;let h="";
+  if(p.jadian){
+    const dt=daysTogether(p.jadian);
+    h+=`<div class="cd"><div class="n">${dt>=0?dt:"–"}</div><div><b>hari bersama</b><br><span class="muted">Sejak ${new Date(p.jadian).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>`;
+    const dm=daysMonthly(p.jadian),dy=daysYearly(p.jadian);
+    h+=`<div class="cd"><div class="n">${dm}</div><div><b>hari lagi bulan-an berikutnya</b></div></div>`;
+    h+=`<div class="cd"><div class="n">${dy}</div><div><b>hari lagi anniversary</b>${dy===0?" 🎉 hari ini!":""}</div></div>`;
+  }
+  if(p.ultah){
+    const du=daysYearly(p.ultah);
+    h+=`<div class="cd"><div class="n">${du}</div><div><b>hari lagi ulang tahun ${esc(nm())}</b>${du===0?" 🎂 hari ini!":du<=7?" · siapkan hadiahnya!":""}</div></div>`;
+  }
+  return h||`<div class="muted">Isi tanggal jadian dan ulang tahun untuk melihat hitung mundur.</div>`;
+}
+
+/* =====================================================
+   RENDER UTAMA
+   ===================================================== */
+function render(){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.t===S.tab));
+  const v=$("#view");
+  const f={home:homeHTML,mood:moodHTML,selera:seleraHTML,rekom:rekomHTML,jurnal:jurnalHTML,tentang:tentangHTML}[S.tab];
+  v.innerHTML=f();
+  if(S.tab==="mood"&&S.moodStage==="input"&&S.moodMode==="manual")renderChecklist("mood");
+  if(S.tab==="selera")renderChecklist("selera");
+}
+function goTab(t){S.tab=t;S.q="";S.cat="Semua";render();window.scrollTo({top:0,behavior:"smooth"});}
+
+/* ---------- BERANDA ---------- */
+function homeHTML(){
+  const p=D.profil,nSel=Object.values(D.selera).filter(v=>v>0).length,j=D.jurnal[0];
+  return `<div class="grid">
+  <div>
+    <div class="hero"><div class="em">${avatar()}</div><div>
+      <h2>Halo! Kenali ${esc(nm())} lebih baik 💞</h2>
+      <div>PacarKu membaca mood lewat tanda-tanda perilaku, lalu menyarankan tindakan, hadiah, tempat makan, dan kegiatan yang paling cocok.</div></div></div>
+    <div class="card"><h3>🪪 Kartu Pacar</h3>
+      <div class="field"><label>Nama / panggilan pacar</label><input id="pNama" value="${esc(p.nama)}" placeholder="mis. Sayang, Rina, Dimas"></div>
+      <div class="field"><label>Gender pacar</label><div class="seg" style="align-self:flex-start">
+        <button class="${p.gender==="cewek"?"on":""}" data-act="gender" data-g="cewek">👩 Cewek</button>
+        <button class="${p.gender==="cowok"?"on":""}" data-act="gender" data-g="cowok">👨 Cowok</button></div></div>
+      <div class="grid2">
+        <div class="field"><label>Tanggal jadian</label><input type="date" id="pJadian" value="${esc(p.jadian)}"></div>
+        <div class="field"><label>Tanggal ulang tahun</label><input type="date" id="pUltah" value="${esc(p.ultah)}"></div>
+      </div>
+      <div class="field"><label>Budget untuk hadiah &amp; kencan</label><select id="pBudget">${[1,2,3,4].map(b=>`<option value="${b}" ${p.budget===b?"selected":""}>${BUDGET_NAMA[b]}</option>`).join("")}</select></div>
+      <div class="muted" style="font-size:13px">Data tersimpan otomatis di peramban ini saja.</div>
+    </div>
+  </div>
+  <aside class="card">
+    <h3>⏳ Hitung Mundur</h3><div id="cd">${countdownHTML()}</div>
+    <h3 style="margin-top:18px">✅ Langkah cepat</h3>
+    <div class="step"><span>${p.nama?"✅":"⬜"}</span><span>Isi kartu pacar</span></div>
+    <div class="step"><span>${nSel?"✅":"⬜"}</span><span>Isi kesukaan (${nSel} dipilih)</span><button class="btn sm" data-act="go" data-t="selera" style="margin-left:auto">Buka</button></div>
+    <div class="step"><span>${j?"✅":"⬜"}</span><span>Cek mood hari ini${j?` · ${moodOf(j.mood).ikon} ${esc(moodOf(j.mood).nama)}`:""}</span><button class="btn sm" data-act="go" data-t="mood" style="margin-left:auto">Buka</button></div>
+    <div class="step"><span>🎁</span><span>Lihat rekomendasi</span><button class="btn pri sm" data-act="go" data-t="rekom" style="margin-left:auto">Buka</button></div>
+  </aside></div>`;
+}
+
+/* ---------- CEK MOOD ---------- */
+function moodHTML(){
+  if(S.moodStage==="result")return moodResultHTML();
+  return `<div class="row between" style="margin-bottom:14px">
+    <div><h2 style="margin:0">🎭 Cek Mood ${esc(nm())}</h2><div class="muted">Pilih tanda-tanda yang kamu lihat hari ini.</div></div>
+    <div class="seg"><button class="${S.moodMode==="wizard"?"on":""}" data-act="moodmode" data-m="wizard">Terpandu</button>
+    <button class="${S.moodMode==="manual"?"on":""}" data-act="moodmode" data-m="manual">Pilih Manual</button></div></div>
+  <div class="grid"><div class="card" id="mainCard">${S.moodMode==="wizard"?moodWizardHTML():checklistShell("mood")}</div>
+  <aside class="card" id="aside">${moodAside()}</aside></div>`;
+}
+function moodWizardHTML(){
+  const q=nextMoodQ(),done=Object.keys(S.moodAns).length,cur=diagnose(MOODS,S.moodAns),high=cur[0]&&cur[0].cf>=.9;
+  S.moodCur=q?q.id:null;
+  let h=`<div class="row between"><b>Konsultasi terpandu</b><span class="muted">${done} dari ${MOOD_SIGNS.length} tanda dijawab</span></div>
+  <div class="progress"><i style="width:${Math.round(done/MOOD_SIGNS.length*100)}%"></i></div>`;
+  if(!q){
+    h+=`<div class="empty">✅ Semua tanda relevan sudah ditanyakan.<br><br><button class="btn pri" data-act="moodresult" ${done?"":"disabled"}>Lihat Hasil Mood</button></div>`;
+  }else{
+    h+=`<span class="q-cat">${esc(q.kat)}</span>
+    <div class="q-text">Apakah ${esc(nm())} menunjukkan tanda ini: <u>${esc(q.teks)}</u>?</div>
+    <div class="answers">
+      <button class="ans" data-act="ans" data-v="0">Tidak<small>tidak ada</small></button>
+      <button class="ans" data-act="ans" data-v="0.4">Sedikit<small>samar</small></button>
+      <button class="ans" data-act="ans" data-v="0.6">Cukup<small>kadang</small></button>
+      <button class="ans" data-act="ans" data-v="0.8">Jelas<small>terlihat</small></button>
+      <button class="ans" data-act="ans" data-v="1">Sangat<small>pasti</small></button>
+    </div>
+    <div class="row between" style="margin-top:18px"><div class="row">
+      <button class="btn" data-act="back" ${S.moodAsked.length?"":"disabled"}>← Kembali</button>
+      <button class="btn" data-act="ans" data-v="0">Lewati</button></div>
+      <button class="btn pri" data-act="moodresult" ${done?"":"disabled"}>Lihat Hasil →</button></div>`;
+    if(high)h+=`<div class="hint">💡 Dugaan sudah kuat (${pct(cur[0].cf)}% ${esc(cur[0].t.nama)}). Kamu bisa langsung melihat hasilnya.</div>`;
+  }
+  return h;
+}
+function moodAside(){
+  const sel=Object.entries(S.moodAns).filter(([,v])=>v>0),cur=diagnose(MOODS,S.moodAns).slice(0,3);
+  return `<h3>📋 Tanda terpilih (${sel.length})</h3>
+  ${sel.length?sel.map(([g,v])=>`<div class="removable"><span>${esc(signOf(g).teks)} <span class="tag">${lvLabel(v,LV_MOOD)}</span></span><button data-act="rm" data-k="mood" data-g="${g}" title="Hapus">✕</button></div>`).join(""):`<div class="muted">Belum ada tanda yang dipilih.</div>`}
+  <h3 style="margin-top:18px">🔮 Dugaan sementara</h3>
+  ${cur.length?cur.map(c=>`<div class="mini"><div class="l"><span>${c.t.ikon} ${esc(c.t.nama)}</span><span>${pct(c.cf)}%</span></div><div class="bar"><i style="width:${pct(c.cf)}%"></i></div></div>`).join(""):`<div class="muted">Jawab beberapa pertanyaan untuk melihat dugaan.</div>`}
+  <button class="btn danger" style="margin-top:8px;width:100%" data-act="resetmood">↺ Mulai ulang</button>`;
+}
+function moodResultHTML(){
+  const res=S.moodRes||[];
+  if(!res.length)return `<div class="empty"><div style="font-size:48px">🤔</div><h3>Mood belum bisa dibaca</h3><p>Coba pilih lebih banyak tanda atau ubah tingkat keyakinan.</p><button class="btn pri" data-act="moodedit">← Ubah jawaban</button></div>`;
+  const top=res[0],m=top.t;
+  return `<div class="hero"><div class="em">${m.ikon}</div><div>
+    <div style="opacity:.9">Mood ${esc(nm())} saat ini kemungkinan</div><h2>${esc(m.nama)}</h2>
+    <div class="row" style="gap:16px"><div class="big">${pct(top.cf)}%</div><div>Keyakinan: <b>${confLabel(top.cf)}</b></div></div>
+    <p style="margin:10px 0 0">${esc(m.deskripsi)}</p></div></div>
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn" data-act="moodedit">← Ubah jawaban</button>
+    <button class="btn pri" data-act="go" data-t="rekom">🎁 Lihat rekomendasi sesuai mood</button>
+    <button class="btn danger" data-act="resetmood">↺ Cek ulang</button></div>
+  <div class="grid2">
+    <div class="card"><h3>✅ Yang sebaiknya dilakukan</h3><ul class="todo">${m.lakukan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>🚫 Yang sebaiknya dihindari</h3><ul class="dont">${m.hindari.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>💬 Contoh pesan yang bisa dikirim</h3>
+    ${m.pesan.map(p=>{const t=p.replace(/\{nama\}/g,nmPesan());return `<div class="msg"><span>${esc(t)}</span><button class="btn sm" data-act="copy" data-t="${esc(t)}">Salin</button></div>`;}).join("")}
+  </div>
+  <div class="card" style="margin-top:16px"><h3>🔍 Mengapa sistem menduga begini?</h3>
+    <div>${top.match.map(x=>`<span class="tag ok">${esc(signOf(x.g).teks)} (${lvLabel(x.u,LV_MOOD)})</span>`).join("")}</div>
+    ${top.miss.length?`<div class="muted" style="margin-top:8px;font-size:13px">Tanda lain yang biasa menyertai mood ini:</div><div>${top.miss.map(x=>`<span class="tag miss">${esc(signOf(x.g).teks)}</span>`).join("")}</div>`:""}
+  </div>
+  ${res.length>1?`<div class="card" style="margin-top:16px"><h3>Kemungkinan mood lainnya</h3>${res.slice(1,4).map(c=>`<div class="mini"><div class="l"><span>${c.t.ikon} ${esc(c.t.nama)}</span><span>${pct(c.cf)}%</span></div><div class="bar"><i style="width:${pct(c.cf)}%"></i></div></div>`).join("")}</div>`:""}
+  <div class="card" style="margin-top:16px"><h3>📓 Simpan ke jurnal</h3>
+    <textarea id="catatan" placeholder="Catatan (opsional), mis. habis lembur, besok ada ujian..."></textarea>
+    <button class="btn pri" style="margin-top:8px" data-act="savej">Simpan</button></div>
+  <div class="note">Ini hanya perkiraan dari tanda yang terlihat. Cara terbaik tetap bertanya langsung dan mendengarkan dengan tulus.</div>`;
+}
+
+/* ---------- KESUKAAN ---------- */
+function seleraHTML(){
+  const n=Object.values(D.selera).filter(v=>v>0).length;
+  return `<div class="row between" style="margin-bottom:14px"><div><h2 style="margin:0">💝 Kesukaan ${esc(nm())}</h2>
+    <div class="muted">Pilih sifat dan hobi yang cocok. Makin lengkap, makin tepat rekomendasinya.</div></div>
+    <button class="btn pri" data-act="go" data-t="rekom">Lihat rekomendasi →</button></div>
+  <div class="grid"><div class="card">${checklistShell("selera")}</div><aside class="card" id="aside">${seleraAside()}</aside></div>`;
+}
+function seleraAside(){
+  const sel=Object.entries(D.selera).filter(([,v])=>v>0);
+  const mood=activeMood();
+  const all=[...recommend(HADIAH,mood),...recommend(MAKAN,mood),...recommend(KEGIATAN,mood)].sort((a,b)=>b.f-a.f).slice(0,3);
+  return `<h3>✨ Profil terpilih (${sel.length})</h3>
+  ${sel.length?sel.map(([g,v])=>`<div class="removable"><span>${esc(traitOf(g).teks)} <span class="tag">${lvLabel(v,LV_SEL)}</span></span><button data-act="rm" data-k="selera" data-g="${g}">✕</button></div>`).join(""):`<div class="muted">Belum ada yang dipilih.</div>`}
+  <h3 style="margin-top:18px">🔮 Pratinjau rekomendasi</h3>
+  ${all.length?all.map(r=>`<div class="mini"><div class="l"><span>${r.it.ikon} ${esc(r.it.nama)}</span><span>${pct(r.f)}%</span></div><div class="bar"><i style="width:${pct(r.f)}%"></i></div></div>`).join(""):`<div class="muted">Pilih beberapa sifat untuk melihat pratinjau.</div>`}
+  <button class="btn danger" style="margin-top:8px;width:100%" data-act="resetselera">↺ Kosongkan profil</button>`;
+}
+
+/* ---------- CHECKLIST GENERIK ---------- */
+function checklistShell(kind){
+  const list=kind==="mood"?MOOD_SIGNS:TRAITS;
+  const cats=["Semua",...new Set(list.map(g=>g.kat))];
+  return `${kind==="mood"?`<div class="row between" style="margin-bottom:10px"><b>Pilih tanda yang terlihat</b><button class="btn pri" data-act="moodresult">Baca Mood →</button></div>`:""}
+  <input class="search" id="search" placeholder="🔍 Cari..." value="${esc(S.q)}" autocomplete="off">
+  <div class="chips">${cats.map(c=>`<button class="chip ${S.cat===c?"on":""}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div class="list-scroll" id="list"></div>`;
+}
+function renderChecklist(kind){
+  const box=$("#list");if(!box)return;
+  const list=kind==="mood"?MOOD_SIGNS:TRAITS,ans=kind==="mood"?S.moodAns:D.selera,lv=kind==="mood"?LV_MOOD:LV_SEL;
+  const q=S.q.trim().toLowerCase();
+  const items=list.filter(g=>(S.cat==="Semua"||g.kat===S.cat)&&(!q||g.teks.toLowerCase().includes(q)));
+  box.innerHTML=items.length?items.map(g=>{
+    const v=ans[g.id]||0;
+    return `<div class="sym ${v>0?"sel":""}"><div class="t">${esc(g.teks)}<small>${esc(g.kat)}</small></div>
+    <div class="lv">${lv.map(l=>`<button class="${v===l.v?"on":""}" data-act="lvl" data-k="${kind}" data-g="${g.id}" data-v="${l.v}">${l.l}</button>`).join("")}</div></div>`;
+  }).join(""):`<div class="empty">Tidak ada yang cocok.</div>`;
+}
+function refreshAside(){const a=$("#aside");if(!a)return;a.innerHTML=S.tab==="mood"?moodAside():seleraAside();}
+
+/* ---------- REKOMENDASI ---------- */
+function rekomHTML(){
+  const nSel=Object.values(D.selera).filter(v=>v>0).length;
+  if(!nSel)return `<div class="empty"><div style="font-size:48px">💝</div><h3>Isi kesukaan dulu ya</h3><p>Rekomendasi dibuat dari sifat dan hobi ${esc(nm())}.</p><button class="btn pri" data-act="go" data-t="selera">Isi kesukaan →</button></div>`;
+  const mood=activeMood(),m=mood?moodOf(mood.id):null;
+  const H=recommend(HADIAH,mood),M=recommend(MAKAN,mood),K=recommend(KEGIATAN,mood);
+  const pkg=packageText(H[0],M[0],K[0],m);
+  return `<div class="row between" style="margin-bottom:14px"><h2 style="margin:0">🎁 Rekomendasi untuk ${esc(nm())}</h2>
+    <div class="row">
+      <select id="recBudget" class="btn">${[1,2,3,4].map(b=>`<option value="${b}" ${D.profil.budget===b?"selected":""}>💰 ${BUDGET_NAMA[b]}</option>`).join("")}</select>
+      <select id="recMood" class="btn"><option value="auto" ${S.recMood==="auto"?"selected":""}>🎭 Mood: otomatis</option><option value="none" ${S.recMood==="none"?"selected":""}>🎭 Abaikan mood</option>${MOODS.map(x=>`<option value="${x.id}" ${S.recMood===x.id?"selected":""}>${x.ikon} ${esc(x.nama)}</option>`).join("")}</select>
+    </div></div>
+  ${m?`<div class="hint" style="margin:0 0 16px">${m.ikon} Rekomendasi disesuaikan dengan mood <b>${esc(m.nama)}</b>. Item yang cocok dengan mood diberi label khusus.</div>`:`<div class="hint" style="margin:0 0 16px">Belum ada data mood. Lakukan <a href="#" data-act="go" data-t="mood" style="color:var(--pri);font-weight:700">Cek Mood</a> agar rekomendasi lebih pas.</div>`}
+  ${pkg?`<div class="hero" style="display:block"><h2>💘 Paket kencan ideal</h2><div id="pkgText" style="white-space:pre-line">${esc(pkg)}</div>
+    <button class="btn sm" style="margin-top:10px" data-act="copy" data-t="${esc(pkg)}">📋 Salin rencana</button></div>`:""}
+  <div class="grid2">
+    ${recSection("🎁 Ide hadiah",H)}${recSection("🍽️ Tempat makan",M)}${recSection("🎡 Kegiatan kencan",K)}
+  </div>
+  <div class="note">Rekomendasi berasal dari kecocokan sifat, budget, dan mood. Tetap sesuaikan dengan situasi dan kenyamanan ${esc(nm())}.</div>`;
+}
+function recSection(title,list){
+  return `<div class="card"><h3>${title}</h3>${list.length?list.slice(0,5).map(r=>recCard(r)).join(""):`<div class="muted">Belum ada yang cocok dengan profil dan budget saat ini.</div>`}
+  ${list.hidden?`<div class="muted" style="font-size:13px">+${list.hidden} opsi lain tersedia jika budget dinaikkan.</div>`:""}</div>`;
+}
+function recCard(r){
+  const mood=activeMood(),fit=mood&&(r.it.m[mood.id]||0)>=.5;
+  return `<div class="rec"><div class="h"><span>${r.it.ikon} ${esc(r.it.nama)}</span><span>${pct(r.f)}%</span></div>
+  <div class="bar"><i style="width:${pct(r.f)}%"></i></div>
+  <p>${esc(r.it.desc)}</p>
+  <div><span class="tag warn">${HARGA[r.it.b]}</span>${fit?`<span class="tag">${moodOf(mood.id).ikon} cocok untuk mood ini</span>`:""}
+  ${r.match.slice(0,3).map(x=>`<span class="tag ok">${esc(traitOf(x.g).teks.split(",")[0])}</span>`).join("")}</div></div>`;
+}
+function packageText(h,m,k,mood){
+  if(!h&&!m&&!k)return "";
+  let t=`Rencana kencan untuk ${nm()}${mood?` (mood: ${mood.nama})`:""}\n`;
+  if(m)t+=`🍽️ Makan: ${m.it.nama}\n`;
+  if(k)t+=`🎡 Kegiatan: ${k.it.nama}\n`;
+  if(h)t+=`🎁 Hadiah: ${h.it.nama}`;
+  return t.trim();
+}
+
+/* ---------- JURNAL ---------- */
+function jurnalHTML(){
+  const j=D.jurnal;
+  if(!j.length)return `<div class="empty"><div style="font-size:48px">📓</div><h3>Jurnal masih kosong</h3><p>Setelah cek mood, simpan hasilnya untuk melihat pola dari waktu ke waktu.</p><button class="btn pri" data-act="go" data-t="mood">Cek mood sekarang</button></div>`;
+  const cnt={};j.forEach(e=>cnt[e.mood]=(cnt[e.mood]||0)+1);
+  const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const topM=moodOf(sorted[0][0]);
+  const last7=j.slice(0,7).map(e=>moodOf(e.mood).ikon).reverse().join(" ");
+  return `<div class="row between"><h2 style="margin:0">📓 Jurnal Mood ${esc(nm())}</h2><button class="btn danger" data-act="clearj">Hapus semua</button></div><br>
+  <div class="stats"><div class="stat"><b>${j.length}</b>Catatan</div><div class="stat"><b>${topM.ikon}</b>Paling sering: ${esc(topM.nama)}</div></div>
+  <div class="card" style="margin-bottom:16px"><h3>Tren terakhir (lama → baru)</h3><div class="strip">${last7}</div></div>
+  <div class="card" style="margin-bottom:16px"><h3>Distribusi mood</h3>${sorted.map(([id,c])=>`<div class="mini"><div class="l"><span>${moodOf(id).ikon} ${esc(moodOf(id).nama)}</span><span>${c}×</span></div><div class="bar"><i style="width:${Math.round(c/j.length*100)}%"></i></div></div>`).join("")}</div>
+  <h3>Riwayat</h3>
+  ${j.map(e=>`<div class="hist"><div><b>${moodOf(e.mood).ikon} ${esc(moodOf(e.mood).nama)} — ${pct(e.cf)}%</b><br><span class="muted">${new Date(e.ts).toLocaleString("id-ID")} · ${e.tanda} tanda</span>${e.note?`<br>📝 ${esc(e.note)}`:""}</div><button class="btn danger sm" data-act="delj" data-id="${e.id}">Hapus</button></div>`).join("")}`;
+}
+
+/* ---------- TENTANG ---------- */
+function tentangHTML(){
+  return `<h2 style="margin-top:0">ℹ️ Tentang PacarKu</h2>
+  <p>PacarKu adalah sistem pakar berbasis aturan (rule-based) dengan metode <b>Certainty Factor</b>. Pakar menentukan bobot hubungan antara tanda dan mood, serta antara sifat dan rekomendasi.</p>
+  <h3>Cara kerja</h3><ol>
+  <li><b>Tanda → Mood</b>: ${MOOD_SIGNS.length} tanda perilaku dipetakan ke ${MOODS.length} mood. CF = bobot pakar × keyakinanmu, lalu digabung dengan <code>CFbaru = CFlama + CF × (1 − CFlama)</code>.</li>
+  <li><b>Sifat → Rekomendasi</b>: ${TRAITS.length} sifat dan hobi dipetakan ke ${HADIAH.length} hadiah, ${MAKAN.length} tempat makan, dan ${KEGIATAN.length} kegiatan.</li>
+  <li><b>Penyesuaian mood</b>: skor rekomendasi mendapat bonus bila item itu cocok untuk mood saat ini, misalnya spa untuk yang lelah.</li>
+  <li><b>Filter budget</b>: hanya opsi yang sesuai anggaran yang ditampilkan.</li></ol>
+  <h3>Fitur</h3><ul><li>Mode terpandu (pertanyaan adaptif) dan mode pilih manual</li><li>Saran tindakan, hal yang dihindari, dan contoh pesan siap salin</li><li>Rekomendasi hadiah, tempat makan, kegiatan, dan paket kencan ideal</li><li>Jurnal mood dengan statistik pola</li><li>Hitung mundur jadian, bulan-an, dan ulang tahun</li><li>Mode gelap dan tampilan responsif</li></ul>
+  <div class="note">Gender hanya memengaruhi tampilan dan sapaan. Rekomendasi sepenuhnya didasarkan pada sifat dan hobi, bukan stereotip. Setiap orang unik; sistem ini bukan pengganti komunikasi langsung. Semua data tersimpan di peramban kamu dan tidak dikirim ke mana pun.</div>`;
+}
+
+/* =====================================================
+   EVENT
+   ===================================================== */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const d=t.dataset;
+  if(d.act==="go"||t.tagName==="A")e.preventDefault();
+  switch(d.act){
+    case "tab":goTab(d.t);break;
+    case "go":goTab(d.t);break;
+    case "gender":D.profil.gender=d.g;persist();render();break;
+    case "moodmode":S.moodMode=d.m;S.q="";S.cat="Semua";render();break;
+    case "ans":if(S.moodCur){S.moodAns[S.moodCur]=parseFloat(d.v);S.moodAsked.push(S.moodCur);render();}break;
+    case "back":{const l=S.moodAsked.pop();if(l)delete S.moodAns[l];render();break;}
+    case "lvl":{
+      const ans=d.k==="mood"?S.moodAns:D.selera,v=parseFloat(d.v);
+      if(ans[d.g]===v)delete ans[d.g];else ans[d.g]=v;
+      if(d.k==="selera")persist();
+      renderChecklist(d.k);refreshAside();break;}
+    case "cat":S.cat=d.c;render();break;
+    case "rm":{
+      if(d.k==="mood"){delete S.moodAns[d.g];S.moodAsked=S.moodAsked.filter(x=>x!==d.g);}
+      else{delete D.selera[d.g];persist();}
+      render();break;}
+    case "moodresult":
+      if(!Object.values(S.moodAns).some(v=>v>0)){toast("Pilih minimal satu tanda dulu");break;}
+      S.moodRes=diagnose(MOODS,S.moodAns);S.moodStage="result";render();window.scrollTo({top:0,behavior:"smooth"});break;
+    case "moodedit":S.moodStage="input";render();break;
+    case "resetmood":S.moodAns={};S.moodAsked=[];S.moodRes=null;S.moodStage="input";S.q="";S.cat="Semua";S.tab="mood";render();break;
+    case "resetselera":if(confirm("Kosongkan semua kesukaan?")){D.selera={};persist();render();}break;
+    case "copy":{
+      const txt=d.t;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Tersalin ✔")).catch(()=>{
+        const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Tersalin ✔");});
+      break;}
+    case "savej":{
+      const top=S.moodRes&&S.moodRes[0];if(!top)break;
+      D.jurnal.unshift({id:Date.now(),ts:Date.now(),mood:top.t.id,cf:top.cf,note:(($("#catatan")||{}).value||"").trim(),tanda:Object.values(S.moodAns).filter(v=>v>0).length});
+      D.jurnal=D.jurnal.slice(0,200);persist();toast("Tersimpan di jurnal 📓");break;}
+    case "delj":D.jurnal=D.jurnal.filter(x=>String(x.id)!==d.id);persist();render();toast("Catatan dihapus");break;
+    case "clearj":if(confirm("Hapus seluruh jurnal?")){D.jurnal=[];persist();render();}break;
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="search"){S.q=e.target.value;renderChecklist(S.tab==="mood"?"mood":"selera");}
+});
+document.addEventListener("change",e=>{
+  const id=e.target.id;
+  if(id==="pNama"){D.profil.nama=e.target.value;persist();const c=$("#cd");if(c)c.innerHTML=countdownHTML();}
+  else if(id==="pJadian"||id==="pUltah"){D.profil[id==="pJadian"?"jadian":"ultah"]=e.target.value;persist();$("#cd").innerHTML=countdownHTML();}
+  else if(id==="pBudget"){D.profil.budget=parseInt(e.target.value,10);persist();toast("Budget disimpan");}
+  else if(id==="recBudget"){D.profil.budget=parseInt(e.target.value,10);persist();render();}
+  else if(id==="recMood"){S.recMood=e.target.value;render();}
+});
+function setTheme(t){document.documentElement.dataset.theme=t;$("#themeBtn").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem(TKEY,t)}catch(e){}}
+$("#themeBtn").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+let sv=null;try{sv=localStorage.getItem(TKEY)}catch(e){}
+setTheme(sv||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+render();
+</script>
+</body>
+</html>
